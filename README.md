@@ -16,25 +16,67 @@
 
 ## 安装到 Claude Code
 
-将 `SKILL.md` 放入 Claude Code 可识别的 skills 目录。常见做法：
+推荐直接用 `npx` 从 GitHub 安装：
 
 ```bash
-mkdir -p ~/.claude/skills/visual-companion-workflow
-cp SKILL.md ~/.claude/skills/visual-companion-workflow/SKILL.md
+npx --yes github:tianyuegithub/visual-companion-workflow-skill install
 ```
 
-如果你的团队有统一 skill 分发目录，请按团队约定放置。不同版本或封装的 Claude Code 可能有不同 skill 搜索路径，以本机配置为准。
+默认会写入：
+
+```text
+~/.claude/skills/visual-companion-workflow/SKILL.md
+```
+
+如果你已经安装过，CLI 会拒绝覆盖。确认要替换时再加 `--force`：
+
+```bash
+npx --yes github:tianyuegithub/visual-companion-workflow-skill install --force
+```
+
+如果你希望先看安装位置，不写文件：
+
+```bash
+npx --yes github:tianyuegithub/visual-companion-workflow-skill install --dry-run
+```
 
 ## 安装到 Codex / 其他本地 agent
 
-如果你的 agent 使用 `~/.agents/skills` 或其它 skill 根目录，也可以复制同一个文件：
+如果你的 agent 使用 Codex 或通用 `~/.agents/skills` 目录：
 
 ```bash
-mkdir -p ~/.agents/skills/visual-companion-workflow
-cp SKILL.md ~/.agents/skills/visual-companion-workflow/SKILL.md
+npx --yes github:tianyuegithub/visual-companion-workflow-skill install --target codex
+npx --yes github:tianyuegithub/visual-companion-workflow-skill install --target agents
+```
+
+如果想同时安装到 Claude Code、Codex 和 `~/.agents`：
+
+```bash
+npx --yes github:tianyuegithub/visual-companion-workflow-skill install --target all
+```
+
+也可以指定任意 skills 根目录：
+
+```bash
+npx --yes github:tianyuegithub/visual-companion-workflow-skill install --skills-dir ~/.claude/skills
 ```
 
 关键是让 agent 能在用户提到“可视化伴随”“visual companion”“先给我 localhost URL”等触发词时读取这份 `SKILL.md`。
+
+## npm registry 发布后
+
+当前仓库已经包含 `package.json` 和 CLI，具备 npm 发布条件。发布到 npm registry 后，可以改用更短的命令：
+
+```bash
+npx --yes visual-companion-workflow-skill install
+```
+
+发布前需要本机先登录 npm：
+
+```bash
+npm adduser
+npm publish
+```
 
 ## 触发话术
 
@@ -81,7 +123,9 @@ cp SKILL.md ~/.agents/skills/visual-companion-workflow/SKILL.md
 ## 仓库内容
 
 - `SKILL.md`：可直接安装的 skill 说明。
+- `bin/visual-companion-workflow-skill.mjs`：npx 安装器。
 - `docs/visual-companion-skill-guide.html`：HTML + SVG 分享文档，可直接用浏览器打开。
+- `examples/minimal-first-screen.html`：最小首屏片段示例。
 - `LICENSE`：Apache License 2.0。
 
 ## 设计原则

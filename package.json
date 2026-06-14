@@ -1,0 +1,42 @@
+{
+  "name": "visual-companion-workflow-skill",
+  "version": "0.1.0",
+  "description": "Visual companion workflow skill installer for Claude Code and Codex agents.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "visual-companion-workflow-skill": "bin/visual-companion-workflow-skill.mjs"
+  },
+  "files": [
+    "bin/",
+    "docs/",
+    "examples/",
+    "LICENSE",
+    "README.md",
+    "SKILL.md"
+  ],
+  "scripts": {
+    "test": "node test/install-cli.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tianyuegithub/visual-companion-workflow-skill.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tianyuegithub/visual-companion-workflow-skill/issues"
+  },
+  "homepage": "https://github.com/tianyuegithub/visual-companion-workflow-skill#readme",
+  "keywords": [
+    "claude-code",
+    "codex",
+    "agent-skills",
+    "visual-companion",
+    "workflow"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
