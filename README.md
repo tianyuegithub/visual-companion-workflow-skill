@@ -42,10 +42,30 @@ cp SKILL.md ~/.agents/skills/visual-companion-workflow/SKILL.md
 
 ```text
 进入可视化伴随模式，我们用本地页面讨论这个需求。
-
+```
+```text
 先给我一个 localhost URL，页面里等待推送。
-
+```
+```text
 用可视化伴随梳理这个架构，不要先落正式文档。
+```
+```text
+"进入可视化伴随模式"
+```
+```text
+"启动一个静态 HTML 页面，我们边看边改"
+```
+```text
+"先给我一个 localhost URL"
+```
+```text
+"打开我的本地浏览器，页面里等待推送"
+```
+```text
+"用可视化伴随讨论这个需求/架构/流程/本体"
+```
+```text
+"不要先落正式文档，先用页面讨论"
 ```
 
 ## 正确工作流
