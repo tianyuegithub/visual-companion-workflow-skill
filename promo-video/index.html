@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #f7f9fc;
+        color: #17202a;
+        font-family: Inter, system-ui, ui-sans-serif, sans-serif;
+      }
+
+      code,
+      .mono {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+      }
+
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 15% 12%, rgba(29, 111, 215, 0.16), transparent 28%),
+          radial-gradient(circle at 82% 16%, rgba(15, 118, 110, 0.12), transparent 30%),
+          #f7f9fc;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .scene-content {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        width: 100%;
+        height: 100%;
+        flex-direction: column;
+        justify-content: center;
+        gap: 38px;
+        padding: 190px 92px 210px;
+      }
+
+      .scene-top {
+        justify-content: flex-start;
+        padding-top: 250px;
+      }
+
+      .kicker {
+        display: inline-flex;
+        width: fit-content;
+        align-items: center;
+        gap: 14px;
+        border-radius: 999px;
+        padding: 14px 24px;
+        color: #0f766e;
+        background: #ecfdf5;
+        font-size: 31px;
+        font-weight: 900;
+        letter-spacing: 0;
+      }
+
+      .kicker::before {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #0f766e;
+        content: "";
+      }
+
+      .title {
+        max-width: 880px;
+        color: #17202a;
+        font-size: 98px;
+        font-weight: 900;
+        line-height: 1.08;
+        letter-spacing: 0;
+      }
+
+      .title.tight {
+        font-size: 88px;
+      }
+
+      .subtitle {
+        max-width: 850px;
+        color: #475467;
+        font-size: 42px;
+        font-weight: 500;
+        line-height: 1.38;
+      }
+
+      .hero-panel,
+      .card,
+      .code-card,
+      .phone-panel {
+        border: 2px solid #d8dee8;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 28px 80px rgba(31, 41, 55, 0.13);
+      }
+
+      .hero-panel {
+        display: grid;
+        gap: 24px;
+        padding: 36px;
+      }
+
+      .trace-row {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 18px;
+        align-items: center;
+      }
+
+      .pill {
+        display: inline-flex;
+        min-height: 72px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 18px;
+        padding: 12px 22px;
+        color: #1e3a8a;
+        font-size: 30px;
+        font-weight: 900;
+      }
+
+      .pill.blue {
+        background: #dbeafe;
+      }
+
+      .pill.teal {
+        color: #14532d;
+        background: #dcfce7;
+      }
+
+      .pill.amber {
+        color: #713f12;
+        background: #fef3c7;
+      }
+
+      .arrow {
+        color: #1d6fd7;
+        font-size: 42px;
+        font-weight: 900;
+      }
+
+      .phone-panel {
+        display: grid;
+        gap: 22px;
+        padding: 34px;
+      }
+
+      .browser-bar {
+        display: flex;
+        height: 54px;
+        align-items: center;
+        gap: 14px;
+        border: 2px solid #d8dee8;
+        border-radius: 18px;
+        padding: 0 20px;
+        background: #fff;
+      }
+
+      .dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+      }
+
+      .dot.red {
+        background: #ef4444;
+      }
+
+      .dot.amber {
+        background: #f59e0b;
+      }
+
+      .dot.green {
+        background: #22c55e;
+      }
+
+      .trace-stack {
+        display: grid;
+        gap: 18px;
+      }
+
+      .trace-item {
+        display: grid;
+        grid-template-columns: 148px 1fr;
+        gap: 18px;
+        align-items: center;
+        border-radius: 18px;
+        padding: 20px;
+        background: #f8fafc;
+      }
+
+      .trace-label {
+        border-radius: 999px;
+        padding: 10px 14px;
+        color: #1e3a8a;
+        background: #dbeafe;
+        font-size: 25px;
+        font-weight: 900;
+        text-align: center;
+      }
+
+      .trace-text {
+        color: #344054;
+        font-size: 30px;
+        font-weight: 700;
+      }
+
+      .steps {
+        display: grid;
+        gap: 18px;
+      }
+
+      .step-card {
+        display: grid;
+        grid-template-columns: 76px 1fr;
+        gap: 22px;
+        align-items: center;
+        border: 2px solid #d8dee8;
+        border-radius: 24px;
+        padding: 24px;
+        background: #fff;
+      }
+
+      .step-no {
+        display: grid;
+        width: 76px;
+        height: 76px;
+        place-items: center;
+        border-radius: 50%;
+        color: #1e3a8a;
+        background: #dbeafe;
+        font-size: 32px;
+        font-weight: 900;
+      }
+
+      .step-title {
+        color: #17202a;
+        font-size: 36px;
+        font-weight: 900;
+      }
+
+      .step-copy {
+        color: #667085;
+        font-size: 28px;
+        font-weight: 600;
+      }
+
+      .code-card {
+        display: grid;
+        gap: 22px;
+        padding: 34px;
+        background: #ffffff;
+        color: #17202a;
+      }
+
+      .code-label {
+        color: #1e3a8a;
+        font-size: 28px;
+        font-weight: 900;
+      }
+
+      .command {
+        color: #17202a;
+        font-size: 32px;
+        font-weight: 800;
+        line-height: 1.42;
+        overflow-wrap: anywhere;
+      }
+
+      .safe-note {
+        color: #475467;
+        font-size: 27px;
+        font-weight: 700;
+      }
+
+      .use-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+      }
+
+      .card {
+        min-height: 172px;
+        padding: 26px;
+      }
+
+      .card strong {
+        display: block;
+        color: #17202a;
+        font-size: 34px;
+        font-weight: 900;
+      }
+
+      .card span {
+        display: block;
+        margin-top: 10px;
+        color: #667085;
+        font-size: 27px;
+        font-weight: 600;
+        line-height: 1.32;
+      }
+
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+
+      .cta {
+        border-radius: 20px;
+        padding: 18px 26px;
+        color: #1e3a8a;
+        background: #dbeafe;
+        font-size: 31px;
+        font-weight: 900;
+      }
+
+      .cta.secondary {
+        color: #0f766e;
+        background: #ecfdf5;
+      }
+
+      .repo {
+        color: #344054;
+        font-size: 31px;
+        font-weight: 800;
+      }
+
+      .decor {
+        position: absolute;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .ring {
+        width: 520px;
+        height: 520px;
+        border: 2px solid rgba(29, 111, 215, 0.16);
+        border-radius: 50%;
+      }
+
+      .ring.one {
+        top: 120px;
+        right: -220px;
+      }
+
+      .ring.two {
+        bottom: 190px;
+        left: -250px;
+        border-color: rgba(15, 118, 110, 0.14);
+      }
+
+      .ghost {
+        width: 420px;
+        height: 120px;
+        border-top: 3px solid rgba(29, 111, 215, 0.08);
+        border-bottom: 3px solid rgba(15, 118, 110, 0.08);
+        transform: skewY(-8deg);
+      }
+
+      .ghost.top {
+        top: 90px;
+        left: 66px;
+      }
+
+      .ghost.bottom {
+        right: 52px;
+        bottom: 90px;
+      }
+
+      .wipe {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        overflow: hidden;
+      }
+
+      .wipe-panel {
+        width: 130%;
+        height: 100%;
+        transform: translateX(-120%) skewX(-10deg);
+        background: linear-gradient(90deg, #1d6fd7, #0f766e);
+        box-shadow: 0 0 80px rgba(29, 111, 215, 0.28);
+      }
+
+      .final-fade {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        background: #f7f9fc;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="31"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div class="decor ring one"></div>
+      <div class="decor ring two"></div>
+      <div class="decor ghost top"></div>
+      <div class="decor ghost bottom"></div>
+
+      <section id="scene-1" class="clip scene" data-start="0" data-duration="4.6" data-track-index="1">
+        <div class="scene-content">
+          <div class="kicker">给 Claude Code 一个可见现场</div>
+          <h1 class="title">需求别只在聊天里打转</h1>
+          <p class="subtitle">打开本地画布，边聊边看，复杂想法会一点点变清楚。</p>
+          <div class="hero-panel">
+            <div class="trace-row">
+              <div class="pill blue">用户原话</div>
+              <div class="arrow">→</div>
+              <div class="pill teal">Agent 理解</div>
+            </div>
+            <div class="trace-row">
+              <div class="pill amber">设计增量</div>
+              <div class="arrow">→</div>
+              <div class="pill blue">下一步决策</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scene-2" class="clip scene" data-start="4.6" data-duration="4.6" data-track-index="1">
+        <div class="scene-content scene-top">
+          <div class="kicker">Visual Companion Workflow</div>
+          <h2 class="title tight">一个 URL，持续生长的讨论画布</h2>
+          <div class="phone-panel">
+            <div class="browser-bar">
+              <span class="dot red"></span>
+              <span class="dot amber"></span>
+              <span class="dot green"></span>
+            </div>
+            <div class="trace-stack">
+              <div class="trace-item">
+                <div class="trace-label">输入</div>
+                <div class="trace-text">保留用户原始 wording</div>
+              </div>
+              <div class="trace-item">
+                <div class="trace-label">理解</div>
+                <div class="trace-text">写出假设、边界和挑战点</div>
+              </div>
+              <div class="trace-item">
+                <div class="trace-label">增量</div>
+                <div class="trace-text">追加图示、线框和新决策</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scene-3" class="clip scene" data-start="9.2" data-duration="5" data-track-index="1">
+        <div class="scene-content">
+          <div class="kicker">正确节奏</div>
+          <h2 class="title tight">先打开浏览器，再推内容</h2>
+          <div class="steps">
+            <div class="step-card">
+              <div class="step-no">1</div>
+              <div>
+                <div class="step-title">启动本地 URL</div>
+                <div class="step-copy">用户先看到等待页</div>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-no">2</div>
+              <div>
+                <div class="step-title">推送最小首屏</div>
+                <div class="step-copy">一个问题，一个草图</div>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-no">3</div>
+              <div>
+                <div class="step-title">同 URL 追加迭代</div>
+                <div class="step-copy">点击反馈和聊天反馈一起进入下一轮</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scene-4" class="clip scene" data-start="14.2" data-duration="5.8" data-track-index="1">
+        <div class="scene-content">
+          <div class="kicker">现在可一键安装</div>
+          <h2 class="title tight">给同事一条 npx 命令</h2>
+          <div class="code-card">
+            <div class="code-label">安装到 Claude Code</div>
+            <div class="command mono">npx --yes github:tianyuegithub/visual-companion-workflow-skill install</div>
+            <div class="safe-note">默认拒绝覆盖；需要替换时加 --force。</div>
+          </div>
+          <div class="cta-row">
+            <div class="cta secondary">--target codex</div>
+            <div class="cta secondary">--target agents</div>
+            <div class="cta secondary">--dry-run</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scene-5" class="clip scene" data-start="20" data-duration="5.5" data-track-index="1">
+        <div class="scene-content">
+          <div class="kicker">特别适合这些讨论</div>
+          <h2 class="title tight">把抽象问题变成可见共识</h2>
+          <div class="use-grid">
+            <div class="card">
+              <strong>需求澄清</strong>
+              <span>保留原话，减少误解</span>
+            </div>
+            <div class="card">
+              <strong>架构白板</strong>
+              <span>边界、流程、风险同步看</span>
+            </div>
+            <div class="card">
+              <strong>产品线框</strong>
+              <span>选项和布局当场比较</span>
+            </div>
+            <div class="card">
+              <strong>本体图谱</strong>
+              <span>对象、关系、实例一起校准</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scene-6" class="clip scene" data-start="25.5" data-duration="5.5" data-track-index="1">
+        <div class="scene-content">
+          <div class="kicker">Apache-2.0 开源</div>
+          <h2 class="title">把协作现场装进你的 Agent</h2>
+          <p class="subtitle">可视化伴随模式，让需求、架构和设计讨论都有一张会生长的白板。</p>
+          <div class="code-card">
+            <div class="code-label">GitHub</div>
+            <div class="repo mono">github.com/tianyuegithub/visual-companion-workflow-skill</div>
+          </div>
+          <div class="cta-row">
+            <div class="cta">现在安装</div>
+            <div class="cta secondary">边聊边看</div>
+          </div>
+        </div>
+      </section>
+
+      <div id="wipe-1" class="clip wipe" data-start="4.25" data-duration="0.7" data-track-index="8">
+        <div class="wipe-panel" data-layout-allow-overflow></div>
+      </div>
+      <div id="wipe-2" class="clip wipe" data-start="8.85" data-duration="0.7" data-track-index="8">
+        <div class="wipe-panel" data-layout-allow-overflow></div>
+      </div>
+      <div id="wipe-3" class="clip wipe" data-start="13.85" data-duration="0.7" data-track-index="8">
+        <div class="wipe-panel" data-layout-allow-overflow></div>
+      </div>
+      <div id="wipe-4" class="clip wipe" data-start="19.65" data-duration="0.7" data-track-index="8">
+        <div class="wipe-panel" data-layout-allow-overflow></div>
+      </div>
+      <div id="wipe-5" class="clip wipe" data-start="25.15" data-duration="0.7" data-track-index="8">
+        <div class="wipe-panel" data-layout-allow-overflow></div>
+      </div>
+      <div id="final-fade" class="clip final-fade" data-start="30.55" data-duration="0.45" data-track-index="9"></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      function enterScene(scene, time) {
+        const addFrom = (selector, vars, position) => {
+          if (document.querySelector(selector)) {
+            tl.from(selector, { overwrite: "auto", ...vars }, position);
+          }
+        };
+
+        addFrom(`${scene} .kicker`, { y: 36, opacity: 0, duration: 0.45, ease: "power3.out" }, time + 0.18);
+        addFrom(`${scene} .title`, { y: 58, opacity: 0, duration: 0.58, ease: "expo.out" }, time + 0.32);
+        addFrom(`${scene} .subtitle`, { x: -36, opacity: 0, duration: 0.46, ease: "power2.out" }, time + 0.66);
+        addFrom(
+          `${scene} .hero-panel, ${scene} .phone-panel, ${scene} .steps, ${scene} .code-card, ${scene} .use-grid`,
+          { y: 52, scale: 0.96, opacity: 0, duration: 0.58, ease: "back.out(1.35)" },
+          time + 0.92,
+        );
+        addFrom(`${scene} .pill, ${scene} .trace-item, ${scene} .step-card, ${scene} .card, ${scene} .cta`, {
+          y: 28,
+          opacity: 0,
+          duration: 0.38,
+          stagger: 0.06,
+          ease: "power3.out",
+        }, time + 1.14);
+      }
+
+      enterScene("#scene-1", 0);
+      enterScene("#scene-2", 4.6);
+      enterScene("#scene-3", 9.2);
+      enterScene("#scene-4", 14.2);
+      enterScene("#scene-5", 20);
+      enterScene("#scene-6", 25.5);
+
+      tl.from(".ring.one", { overwrite: "auto", scale: 0.88, opacity: 0.35, duration: 4, repeat: 7, yoyo: true, ease: "sine.inOut" }, 0);
+      tl.from(".ring.two", { overwrite: "auto", scale: 0.9, opacity: 0.3, duration: 5, repeat: 6, yoyo: true, ease: "sine.inOut" }, 0.4);
+      tl.from(".ghost.top", { overwrite: "auto", x: -32, opacity: 0.7, duration: 6, repeat: 5, yoyo: true, ease: "sine.inOut" }, 0);
+      tl.from(".ghost.bottom", { overwrite: "auto", x: 26, opacity: 0.7, duration: 6, repeat: 5, yoyo: true, ease: "sine.inOut" }, 0.2);
+
+      for (const id of ["#wipe-1", "#wipe-2", "#wipe-3", "#wipe-4", "#wipe-5"]) {
+        const start = Number(document.querySelector(id).dataset.start);
+        tl.fromTo(`${id} .wipe-panel`, { xPercent: -120 }, { xPercent: 115, duration: 0.7, ease: "power2.inOut" }, start);
+      }
+
+      tl.to("#scene-6 .kicker, #scene-6 .title, #scene-6 .subtitle, #scene-6 .code-card, #scene-6 .cta", {
+        opacity: 0,
+        y: -24,
+        duration: 0.34,
+        stagger: 0.03,
+        ease: "power2.in",
+      }, 30.45);
+      tl.to("#final-fade", { opacity: 1, duration: 0.45, ease: "power1.out" }, 30.55);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

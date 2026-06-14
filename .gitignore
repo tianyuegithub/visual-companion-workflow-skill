@@ -23,3 +23,6 @@ output/
 screens/
 state/
 events/
+
+# Local video render outputs
+promo-video/renders/
